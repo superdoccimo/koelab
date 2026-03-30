@@ -44,5 +44,5 @@ jobs:
         run: docker build -t koelab:test .
       - name: Test CLI in Docker
         run: |
-          docker run --rm koelab:test koelab --version
-          docker run --rm koelab:test koelab models
+          docker run --rm koelab:test --version
+          docker run --rm koelab:test models
