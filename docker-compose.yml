@@ -1,0 +1,18 @@
+services:
+  koelab:
+    build: .
+    volumes:
+      - koelab-data:/root/.local/share/koelab
+      - ./audio:/app/audio
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    # Example: convert voice
+    # docker compose run koelab run seed-vc -i /app/audio/source.wav -r /app/audio/ref.wav -o /app/audio/out.wav
+
+volumes:
+  koelab-data:
