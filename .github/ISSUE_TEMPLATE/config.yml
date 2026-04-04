@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Usage and setup guide
+    url: https://github.com/superdoccimo/koelab#readme
+    about: Check the README for setup, model selection, and troubleshooting guidance.

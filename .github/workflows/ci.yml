@@ -32,9 +32,29 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install dependencies
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev,api]"
+      - name: Validate bundled registry
+        run: koelab validate-registry
       - name: Run tests
         run: pytest tests/ -v --tb=short
+
+  windows-smoke:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: pip install -e ".[dev,api]"
+      - name: Validate bundled registry
+        run: koelab validate-registry
+      - name: Run Windows smoke tests
+        run: |
+          pytest tests/test_cli.py::test_validate_registry_command tests/test_cli.py::test_doctor_reports_runtime_issues tests/test_cli.py::test_configure_windows_asyncio_for_server tests/test_cli.py::test_serve_sets_short_shutdown_timeouts tests/test_seed_vc.py tests/test_seed_vc_realtime.py tests/test_server.py tests/test_web_store.py tests/test_xtts_v2.py tests/test_irodori_tts.py tests/test_runner.py::test_get_seed_vc_engine tests/test_runner.py::test_get_openvoice_engine tests/test_runner.py::test_get_irodori_tts_engine tests/test_runner.py::test_get_xtts_v2_engine tests/test_config.py tests/test_registry.py -v --tb=short --basetemp=tmp_pytest_windows_smoke
 
   docker:
     runs-on: ubuntu-latest

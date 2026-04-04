@@ -31,8 +31,26 @@ models/
 
 # Test / coverage
 .pytest_cache/
+.pytest_tmp/
+.pip-tmp/
+pytesttmp/
+tmp*/
 .coverage
 htmlcov/
 
 # Docker
 .docker/
+
+# Local tooling
+.claude/
+
+# Generated audio / local test artifacts
+processed/
+*.wav
+*.m4a
+*.mp3
+*.flac
+*.aac
+*.ogg
+*.wma
+*.log

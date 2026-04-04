@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "updated": "2026-04-01",
+  "models": {
+    "seed-vc": {
+      "name": "seed-vc",
+      "description": "Seed-VC v2 voice conversion - high quality AR+CFM pipeline",
+      "version": "v2",
+      "author": "Plachtaa",
+      "license": "MIT",
+      "tags": ["voice-conversion", "high-quality", "offline"],
+      "size": "1.5 GB",
+      "languages": ["any"],
+      "hf_repo": "Plachta/Seed-VC",
+      "github_repo": "https://github.com/Plachtaa/seed-vc.git",
+      "repo_dir_name": "seed-vc-repo",
+      "files": [
+        {"src": "v2/cfm_small.pth", "desc": "CFM checkpoint"},
+        {"src": "v2/ar_base.pth", "desc": "AR checkpoint"}
+      ],
+      "aux_repos": [
+        {"repo": "Plachta/ASTRAL-quantization", "file": "bsq32/bsq32_light.pth"},
+        {"repo": "Plachta/ASTRAL-quantization", "file": "bsq2048/bsq2048_light.pth"},
+        {"repo": "funasr/campplus", "file": "campplus_cn_common.bin"}
+      ],
+      "task_type": "voice-conversion",
+      "engine": "seed_vc",
+      "sample_rate": 22050,
+      "input_format": "wav/mp3/flac (any librosa-compatible)",
+      "output_format": "wav mono float32",
+      "realtime": true,
+      "min_vram": "4 GB"
+    },
+    "seed-vc-v1": {
+      "name": "seed-vc-v1",
+      "description": "Seed-VC v1 voice conversion - fast DiT-based pipeline",
+      "version": "v1",
+      "author": "Plachtaa",
+      "license": "MIT",
+      "tags": ["voice-conversion", "fast", "offline", "realtime"],
+      "size": "1.2 GB",
+      "languages": ["any"],
+      "hf_repo": "Plachta/Seed-VC",
+      "github_repo": "https://github.com/Plachtaa/seed-vc.git",
+      "repo_dir_name": "seed-vc-repo",
+      "files": [
+        {"src": "DiT_seed_v2_uvit_whisper_small_wavenet_bigvgan_pruned.pth", "desc": "DiT checkpoint"},
+        {"src": "config_dit_mel_seed_uvit_whisper_small_wavenet.yml", "desc": "Config"}
+      ],
+      "aux_repos": [
+        {"repo": "funasr/campplus", "file": "campplus_cn_common.bin"}
+      ],
+      "task_type": "voice-conversion",
+      "engine": "seed_vc",
+      "sample_rate": 22050,
+      "input_format": "wav/mp3/flac",
+      "output_format": "wav mono float32",
+      "realtime": true,
+      "min_vram": "3 GB"
+    },
+    "openvoice": {
+      "name": "openvoice",
+      "description": "OpenVoice v2 - tone color cloning by MyShell",
+      "version": "v2",
+      "author": "MyShell",
+      "license": "MIT",
+      "tags": ["voice-conversion", "tone-cloning", "offline"],
+      "size": "0.3 GB",
+      "languages": ["en", "es", "fr", "zh", "ja", "ko"],
+      "hf_repo": "myshell-ai/OpenVoiceV2",
+      "github_repo": "https://github.com/myshell-ai/OpenVoice.git",
+      "repo_dir_name": "openvoice-repo",
+      "files": [
+        {"src": "converter/config.json", "desc": "Converter config"},
+        {"src": "converter/checkpoint.pth", "desc": "Converter checkpoint"}
+      ],
+      "aux_repos": [],
+      "task_type": "voice-conversion",
+      "engine": "openvoice",
+      "sample_rate": 22050,
+      "input_format": "wav/mp3/flac",
+      "output_format": "wav mono float32",
+      "realtime": false,
+      "min_vram": "2 GB"
+    },
+    "irodori-tts": {
+      "name": "irodori-tts",
+      "description": "Irodori-TTS v2 base model - Japanese text-to-speech with optional voice cloning",
+      "version": "v2",
+      "author": "Aratako",
+      "license": "MIT",
+      "tags": ["tts", "voice-cloning", "japanese", "flow-matching"],
+      "size": "1.99 GB",
+      "languages": ["ja"],
+      "hf_repo": "Aratako/Irodori-TTS-500M-v2",
+      "github_repo": "https://github.com/Aratako/Irodori-TTS.git",
+      "repo_dir_name": "irodori-tts-repo",
+      "files": [
+        {"src": "model.safetensors", "desc": "Base checkpoint"}
+      ],
+      "aux_repos": [],
+      "task_type": "tts",
+      "engine": "irodori_tts",
+      "sample_rate": 48000,
+      "input_format": "text + optional reference wav",
+      "output_format": "wav mono float32",
+      "realtime": false,
+      "min_vram": "Not documented"
+    },
+    "xtts-v2": {
+      "name": "xtts-v2",
+      "description": "Coqui XTTS-v2 - multilingual text-to-speech with cross-language voice cloning",
+      "version": "v2",
+      "author": "Coqui",
+      "license": "CPML",
+      "tags": ["tts", "voice-cloning", "multilingual", "english"],
+      "size": "2.1 GB",
+      "languages": ["en", "es", "fr", "de", "it", "pt", "pl", "tr", "ru", "nl", "cs", "ar", "zh-cn", "ja", "hu", "ko", "hi"],
+      "hf_repo": "coqui/XTTS-v2",
+      "files": [
+        {"src": "config.json", "desc": "XTTS config"},
+        {"src": "model.pth", "desc": "XTTS checkpoint"},
+        {"src": "vocab.json", "desc": "Tokenizer vocab"},
+        {"src": "speakers_xtts.pth", "desc": "Speaker assets"},
+        {"src": "dvae.pth", "desc": "DVAE checkpoint"},
+        {"src": "LICENSE.txt", "desc": "Model license"}
+      ],
+      "aux_repos": [],
+      "task_type": "tts",
+      "engine": "xtts_v2",
+      "sample_rate": 24000,
+      "input_format": "text + reference wav + language code",
+      "output_format": "wav mono float32",
+      "realtime": false,
+      "min_vram": "Not documented"
+    }
+  }
+}

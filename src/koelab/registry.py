@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import subprocess
 from pathlib import Path
 
 from huggingface_hub import hf_hub_download
@@ -14,6 +16,32 @@ from rich.table import Table
 from koelab.config import MODEL_REGISTRY, get_cache_dir, get_models_dir
 
 console = Console()
+
+
+def _materialize_file(src: str | Path, dest: Path) -> None:
+    """Place a downloaded file into the model directory.
+
+    Prefer symlinks to avoid duplicate storage, but fall back to hard links or
+    plain copies on platforms where symlink creation is restricted.
+    """
+    src_path = Path(src)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.exists():
+        return
+
+    try:
+        dest.symlink_to(src_path)
+        return
+    except OSError:
+        pass
+
+    try:
+        os.link(src_path, dest)
+        return
+    except OSError:
+        pass
+
+    shutil.copy2(src_path, dest)
 
 
 def _manifest_path() -> Path:
@@ -68,10 +96,8 @@ def pull(model_name: str) -> bool:
                 filename=file_info["src"],
                 cache_dir=cache_dir,
             )
-            # Symlink into model dir for easy access
             dest = model_dir / Path(file_info["src"]).name
-            if not dest.exists():
-                dest.symlink_to(local_path)
+            _materialize_file(local_path, dest)
 
         # Download auxiliary model files
         for aux in meta.get("aux_repos", []):
@@ -83,12 +109,37 @@ def pull(model_name: str) -> bool:
                 cache_dir=cache_dir,
             )
             dest = model_dir / Path(aux["file"]).name
-            if not dest.exists():
-                dest.symlink_to(local_path)
+            _materialize_file(local_path, dest)
+
+    # Clone the GitHub repo if specified (provides inference code)
+    github_repo = meta.get("github_repo")
+    if github_repo:
+        repo_dir_name = meta.get("repo_dir_name", f"{model_name}-repo")
+        repo_dir = model_dir / repo_dir_name
+        if not repo_dir.exists():
+            with Progress(
+                SpinnerColumn(),
+                TextColumn("[progress.description]{task.description}"),
+                console=console,
+            ) as progress:
+                progress.add_task("Cloning inference code...", total=None)
+                result = subprocess.run(
+                    ["git", "clone", "--depth", "1", github_repo, str(repo_dir)],
+                    capture_output=True,
+                    text=True,
+                )
+                if result.returncode != 0:
+                    console.print(
+                        f"[red]Error:[/red] Failed to clone {github_repo}: {result.stderr}"
+                    )
+                    return False
+        else:
+            console.print("[dim]Inference code already cloned.[/dim]")
 
     manifest[model_name] = {
         "version": meta["version"],
         "engine": meta["engine"],
+        "task_type": meta.get("task_type", "voice-conversion"),
         "path": str(model_dir),
     }
     _save_manifest(manifest)
@@ -104,6 +155,7 @@ def list_models() -> None:
     table = Table(title="Installed Models")
     table.add_column("Name", style="bold cyan")
     table.add_column("Version")
+    table.add_column("Task")
     table.add_column("Engine")
     table.add_column("Path")
 
@@ -121,7 +173,13 @@ def list_models() -> None:
         return
 
     for name, info in manifest.items():
-        table.add_row(name, info["version"], info["engine"], info["path"])
+        table.add_row(
+            name,
+            info["version"],
+            info.get("task_type", "voice-conversion"),
+            info["engine"],
+            info["path"],
+        )
 
     console.print(table)
 

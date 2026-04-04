@@ -1,5 +1,7 @@
 """Tests for koelab model registry."""
 
+from pathlib import Path
+
 from koelab import registry
 
 
@@ -55,3 +57,19 @@ def test_pull_unknown_model(tmp_path, monkeypatch):
     monkeypatch.setattr("koelab.registry.get_models_dir", lambda: tmp_path)
     result = registry.pull("unknown-model-xyz")
     assert result is False
+
+
+def test_materialize_file_falls_back_to_copy(monkeypatch):
+    calls = []
+    src = Path("C:/src.bin")
+    dest = Path("C:/dest/dest.bin")
+
+    monkeypatch.setattr(Path, "mkdir", lambda self, parents=False, exist_ok=False: None)
+    monkeypatch.setattr(Path, "exists", lambda self: False)
+    monkeypatch.setattr(Path, "symlink_to", lambda self, target: (_ for _ in ()).throw(OSError("symlink blocked")))
+    monkeypatch.setattr("koelab.registry.os.link", lambda source, target: (_ for _ in ()).throw(OSError("hardlink blocked")))
+    monkeypatch.setattr("koelab.registry.shutil.copy2", lambda source, target: calls.append((source, target)))
+
+    registry._materialize_file(src, dest)
+
+    assert calls == [(src, dest)]
