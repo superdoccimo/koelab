@@ -9,9 +9,9 @@ from __future__ import annotations
 import os
 import sys
 import time
+import wave
 from pathlib import Path
 from typing import Any
-import wave
 
 import numpy as np
 
@@ -164,8 +164,10 @@ class RealtimeVC:
 
             class _QuietStream(io.TextIOBase):
                 """Swallow prints from upstream code."""
+
                 def write(self, s):
                     return len(s)
+
                 def flush(self):
                     pass
 
@@ -191,8 +193,12 @@ class RealtimeVC:
             self._hop_length = config["preprocess_params"]["spect_params"]["hop_length"]
 
             model, _, _, _ = load_checkpoint(
-                model, None, dit_checkpoint_path,
-                load_only_params=True, ignore_modules=[], is_distributed=False,
+                model,
+                None,
+                dit_checkpoint_path,
+                load_only_params=True,
+                ignore_modules=[],
+                is_distributed=False,
             )
             for key in model:
                 model[key].eval()
@@ -203,7 +209,9 @@ class RealtimeVC:
             from modules.campplus.DTDNN import CAMPPlus
 
             campplus_path = load_custom_model_from_hf(
-                "funasr/campplus", "campplus_cn_common.bin", config_filename=None,
+                "funasr/campplus",
+                "campplus_cn_common.bin",
+                config_filename=None,
             )
             campplus_model = CAMPPlus(feat_dim=80, embedding_size=192)
             campplus_model.load_state_dict(torch.load(campplus_path, map_location="cpu"))
@@ -215,7 +223,8 @@ class RealtimeVC:
                 from modules.bigvgan import bigvgan
 
                 bigvgan_model = bigvgan.BigVGAN.from_pretrained(
-                    model_params.vocoder.name, use_cuda_kernel=False,
+                    model_params.vocoder.name,
+                    use_cuda_kernel=False,
                 )
                 bigvgan_model.remove_weight_norm()
                 vocoder_fn = bigvgan_model.eval().to(self._device)
@@ -250,8 +259,11 @@ class RealtimeVC:
                 def semantic_fn(waves_16k):
                     input_list = [waves_16k[b].cpu().numpy() for b in range(len(waves_16k))]
                     inputs = wav2vec_feature_extractor(
-                        input_list, return_tensors="pt", return_attention_mask=True,
-                        padding=True, sampling_rate=16000,
+                        input_list,
+                        return_tensors="pt",
+                        return_attention_mask=True,
+                        padding=True,
+                        sampling_rate=16000,
                     ).to(self._device)
                     with torch.no_grad():
                         outputs = wav2vec_model(inputs.input_values.half())
@@ -262,7 +274,8 @@ class RealtimeVC:
 
                 whisper_name = model_params.speech_tokenizer.name
                 whisper_model = WhisperModel.from_pretrained(
-                    whisper_name, torch_dtype=torch.float16,
+                    whisper_name,
+                    torch_dtype=torch.float16,
                 ).to(self._device)
                 del whisper_model.decoder
                 whisper_fe = AutoFeatureExtractor.from_pretrained(whisper_name)
@@ -270,16 +283,20 @@ class RealtimeVC:
                 def semantic_fn(waves_16k):
                     inputs = whisper_fe(
                         [waves_16k.squeeze(0).cpu().numpy()],
-                        return_tensors="pt", return_attention_mask=True,
+                        return_tensors="pt",
+                        return_attention_mask=True,
                     )
                     input_features = whisper_model._mask_input_features(
-                        inputs.input_features, attention_mask=inputs.attention_mask,
+                        inputs.input_features,
+                        attention_mask=inputs.attention_mask,
                     ).to(self._device)
                     with torch.no_grad():
                         outputs = whisper_model.encoder(
                             input_features.to(whisper_model.encoder.dtype),
-                            head_mask=None, output_attentions=False,
-                            output_hidden_states=False, return_dict=True,
+                            head_mask=None,
+                            output_attentions=False,
+                            output_hidden_states=False,
+                            return_dict=True,
                         )
                     s = outputs.last_hidden_state.to(torch.float32)
                     return s[:, : waves_16k.size(-1) // 320 + 1]
@@ -302,7 +319,8 @@ class RealtimeVC:
             }
             from modules.audio import mel_spectrogram
 
-            to_mel = lambda x: mel_spectrogram(x, **mel_fn_args)
+            def to_mel(x):
+                return mel_spectrogram(x, **mel_fn_args)
 
             self._model_set = (model, semantic_fn, vocoder_fn, campplus_model, to_mel, mel_fn_args)
 
@@ -326,32 +344,31 @@ class RealtimeVC:
 
         self._samplerate = sr
         self._zc = sr // 50
-        self._block_frame = (
-            int(np.round(self.block_time * sr / self._zc)) * self._zc
-        )
+        self._block_frame = int(np.round(self.block_time * sr / self._zc)) * self._zc
         self._block_frame_16k = 320 * self._block_frame // self._zc
-        self._crossfade_frame = (
-            int(np.round(self.crossfade_time * sr / self._zc)) * self._zc
-        )
+        self._crossfade_frame = int(np.round(self.crossfade_time * sr / self._zc)) * self._zc
         self._sola_buffer_frame = min(self._crossfade_frame, 4 * self._zc)
         self._sola_search_frame = self._zc
-        self._extra_frame = (
-            int(np.round(self.extra_time_ce * sr / self._zc)) * self._zc
-        )
-        self._extra_frame_right = (
-            int(np.round(self.extra_time_right * sr / self._zc)) * self._zc
-        )
+        self._extra_frame = int(np.round(self.extra_time_ce * sr / self._zc)) * self._zc
+        self._extra_frame_right = int(np.round(self.extra_time_right * sr / self._zc)) * self._zc
 
         total_input = (
-            self._extra_frame + self._crossfade_frame
-            + self._sola_search_frame + self._block_frame + self._extra_frame_right
+            self._extra_frame
+            + self._crossfade_frame
+            + self._sola_search_frame
+            + self._block_frame
+            + self._extra_frame_right
         )
         self._input_wav = torch.zeros(total_input, device=self._device, dtype=torch.float32)
         self._input_wav_res = torch.zeros(
-            320 * total_input // self._zc, device=self._device, dtype=torch.float32,
+            320 * total_input // self._zc,
+            device=self._device,
+            dtype=torch.float32,
         )
         self._sola_buffer = torch.zeros(
-            self._sola_buffer_frame, device=self._device, dtype=torch.float32,
+            self._sola_buffer_frame,
+            device=self._device,
+            dtype=torch.float32,
         )
         self._skip_head = self._extra_frame // self._zc
         self._skip_tail = self._extra_frame_right // self._zc
@@ -361,7 +378,8 @@ class RealtimeVC:
 
         self._fade_in_window = (
             torch.sin(
-                0.5 * np.pi
+                0.5
+                * np.pi
                 * torch.linspace(0.0, 1.0, steps=self._sola_buffer_frame, device=self._device)
             )
             ** 2
@@ -369,7 +387,9 @@ class RealtimeVC:
         self._fade_out_window = 1 - self._fade_in_window
 
         self._resampler = tat.Resample(
-            orig_freq=sr, new_freq=16000, dtype=torch.float32,
+            orig_freq=sr,
+            new_freq=16000,
+            dtype=torch.float32,
         ).to(self._device)
 
         # Reset prompt cache
@@ -443,6 +463,7 @@ class RealtimeVC:
     def _clone_safe(t: Any) -> Any:
         """Clone tensor to escape inference mode if needed."""
         import torch
+
         if isinstance(t, torch.Tensor) and t.is_inference():
             return t.clone()
         return t
@@ -462,34 +483,55 @@ class RealtimeVC:
             ref_wav = self._reference_wav[: int(sr * self.max_prompt_length)]
             ref_tensor = torch.from_numpy(ref_wav).to(self._device)
             ori_16k = torchaudio.functional.resample(ref_tensor, sr, 16000)
-            S_ori = semantic_fn(ori_16k.unsqueeze(0))
-            feat2 = kaldi.fbank(ori_16k.unsqueeze(0), num_mel_bins=80, dither=0, sample_frequency=16000)
+            semantic_ref = semantic_fn(ori_16k.unsqueeze(0))
+            feat2 = kaldi.fbank(
+                ori_16k.unsqueeze(0),
+                num_mel_bins=80,
+                dither=0,
+                sample_frequency=16000,
+            )
             feat2 = feat2 - feat2.mean(dim=0, keepdim=True)
             self._style2 = campplus_model(feat2.unsqueeze(0))
             self._mel2 = to_mel(ref_tensor.unsqueeze(0))
             target2_lengths = torch.LongTensor([self._mel2.size(2)]).to(self._mel2.device)
             self._prompt_condition = model.length_regulator(
-                S_ori, ylens=target2_lengths, n_quantizers=3, f0=None,
+                semantic_ref,
+                ylens=target2_lengths,
+                n_quantizers=3,
+                f0=None,
             )[0]
 
         # Extract semantic features from input
-        S_alt = semantic_fn(input_wav_res.unsqueeze(0))
+        semantic_input = semantic_fn(input_wav_res.unsqueeze(0))
 
         ce_dit_frame_diff = int(2.0 * 50)
-        S_alt = S_alt[:, ce_dit_frame_diff:]
-        target_lengths = torch.LongTensor([
-            (self._skip_head + self._return_length + self._skip_tail - ce_dit_frame_diff)
-            / 50 * sr // hop_length
-        ]).to(S_alt.device)
+        semantic_input = semantic_input[:, ce_dit_frame_diff:]
+        target_lengths = torch.LongTensor(
+            [
+                (self._skip_head + self._return_length + self._skip_tail - ce_dit_frame_diff)
+                / 50
+                * sr
+                // hop_length
+            ]
+        ).to(semantic_input.device)
 
-        cond = model.length_regulator(S_alt, ylens=target_lengths, n_quantizers=3, f0=None)[0]
+        cond = model.length_regulator(
+            semantic_input,
+            ylens=target_lengths,
+            n_quantizers=3,
+            f0=None,
+        )[0]
         cat_condition = torch.cat([self._prompt_condition, cond], dim=1)
 
         # autocast only on GPU with fp16; CPU uses no extra context (already in no_grad)
         from contextlib import nullcontext
 
         use_autocast = self._device.type != "cpu" and self.fp16
-        ctx = torch.autocast(device_type=self._device.type, dtype=torch.float16) if use_autocast else nullcontext()
+        ctx = (
+            torch.autocast(device_type=self._device.type, dtype=torch.float16)
+            if use_autocast
+            else nullcontext()
+        )
 
         # Suppress tqdm in flow_matching module during real-time inference
         import modules.flow_matching as fm_mod
@@ -501,36 +543,46 @@ class RealtimeVC:
                 vc_target = model.cfm.inference(
                     cat_condition,
                     torch.LongTensor([cat_condition.size(1)]).to(self._mel2.device),
-                    self._mel2, self._style2, None,
+                    self._mel2,
+                    self._style2,
+                    None,
                     n_timesteps=self.diffusion_steps,
                     inference_cfg_rate=self.cfg_rate,
                 )
         finally:
             fm_mod.tqdm = original_tqdm
-            vc_target = vc_target[:, :, self._mel2.size(-1):]
+            vc_target = vc_target[:, :, self._mel2.size(-1) :]
             vc_wave = vocoder_fn(vc_target).squeeze()
 
         output_len = self._return_length * sr // 50
         tail_len = self._skip_tail * sr // 50
-        return vc_wave[-output_len - tail_len : -tail_len] if tail_len > 0 else vc_wave[-output_len:]
+        if tail_len > 0:
+            return vc_wave[-output_len - tail_len : -tail_len]
+        return vc_wave[-output_len:]
 
     def _audio_callback(
-        self, indata: np.ndarray, outdata: np.ndarray, frames: int, time_info: Any, status: Any,
+        self,
+        indata: np.ndarray,
+        outdata: np.ndarray,
+        frames: int,
+        time_info: Any,
+        status: Any,
     ) -> None:
         """sounddevice callback — process each audio block."""
-        import librosa
         import torch
-        import torch.nn.functional as F
 
         with torch.no_grad():
             self._audio_callback_inner(indata, outdata, frames)
 
     def _audio_callback_inner(
-        self, indata: np.ndarray, outdata: np.ndarray, frames: int,
+        self,
+        indata: np.ndarray,
+        outdata: np.ndarray,
+        frames: int,
     ) -> None:
         import librosa
         import torch
-        import torch.nn.functional as F
+        import torch.nn.functional as functional
 
         if not self._running:
             outdata[:] = 0
@@ -553,11 +605,12 @@ class RealtimeVC:
         ].clone()
         resampled = librosa.resample(
             self._input_wav[-indata_mono.shape[0] - 2 * self._zc :].cpu().numpy(),
-            orig_sr=self._samplerate, target_sr=16000,
+            orig_sr=self._samplerate,
+            target_sr=16000,
         )[320:]
-        self._input_wav_res[-320 * (indata_mono.shape[0] // self._zc + 1) :] = (
-            torch.from_numpy(resampled).to(self._device)
-        )
+        self._input_wav_res[-320 * (indata_mono.shape[0] // self._zc + 1) :] = torch.from_numpy(
+            resampled
+        ).to(self._device)
 
         is_speech, level_peak, start_threshold, stop_threshold = self._detect_speech(in_level)
 
@@ -590,9 +643,9 @@ class RealtimeVC:
 
         # SOLA crossfade algorithm
         conv_input = infer_wav[None, None, : self._sola_buffer_frame + self._sola_search_frame]
-        cor_nom = F.conv1d(conv_input, self._sola_buffer[None, None, :])
+        cor_nom = functional.conv1d(conv_input, self._sola_buffer[None, None, :])
         cor_den = torch.sqrt(
-            F.conv1d(
+            functional.conv1d(
                 conv_input**2,
                 torch.ones(1, 1, self._sola_buffer_frame, device=self._device),
             )

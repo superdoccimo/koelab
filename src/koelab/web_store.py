@@ -6,7 +6,7 @@ import json
 import shutil
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -62,7 +62,7 @@ def _save_manifest(path: Path, items: list[dict[str, Any]]) -> None:
 
 
 def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def list_reference_entries() -> list[dict[str, Any]]:
@@ -118,7 +118,11 @@ def list_reference_slots() -> list[dict[str, Any]]:
     slots_by_index = {
         int(item["slot"]): item
         for item in raw_items
-        if isinstance(item, dict) and isinstance(item.get("slot"), int) and 1 <= int(item["slot"]) <= _MAX_REFERENCE_SLOTS
+        if (
+            isinstance(item, dict)
+            and isinstance(item.get("slot"), int)
+            and 1 <= int(item["slot"]) <= _MAX_REFERENCE_SLOTS
+        )
     }
 
     slots = []

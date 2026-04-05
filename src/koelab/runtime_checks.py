@@ -74,7 +74,7 @@ def check_irodori_runtime() -> RuntimeStatus:
 
     hint = (
         f"{_local_or_published_hint('irodori')}. "
-        'If dacvae fails, run: pip install sentencepiece torchcodec ; '
+        "If dacvae fails, run: pip install sentencepiece torchcodec ; "
         "pip install git+https://github.com/facebookresearch/dacvae"
     )
     return RuntimeStatus(False, missing, hint)
@@ -82,9 +82,7 @@ def check_irodori_runtime() -> RuntimeStatus:
 
 def check_xtts_runtime() -> RuntimeStatus:
     missing = [
-        mod
-        for mod in ["TTS", "torch", "transformers", "soundfile"]
-        if not _module_exists(mod)
+        mod for mod in ["TTS", "torch", "transformers", "soundfile"] if not _module_exists(mod)
     ]
     if missing:
         return RuntimeStatus(False, missing, _local_or_published_hint("xtts"))

@@ -3,16 +3,15 @@
 from __future__ import annotations
 
 import asyncio
-from contextlib import asynccontextmanager
 import tempfile
 import threading
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
 
 from fastapi import BackgroundTasks, FastAPI, File, Form, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
 from rich.console import Console
 
 from koelab import __version__
@@ -20,8 +19,8 @@ from koelab.config import MODEL_REGISTRY
 from koelab.engines.base import BaseEngine
 from koelab.engines.base_tts import BaseTTSEngine
 from koelab.registry import _load_manifest, get_model_info, pull, remove
-from koelab.runtime_checks import runtime_status_for_engine
 from koelab.runner import _get_engine_class
+from koelab.runtime_checks import runtime_status_for_engine
 from koelab.web_store import (
     add_history_entry,
     assign_reference_slot,
@@ -204,7 +203,9 @@ def _evict_cached_entry(key: tuple[str, str], entry: _CachedVoiceEngine) -> None
 def _evict_cached_model(model_name: str) -> None:
     with _ENGINE_CACHE_LOCK:
         matches = [(key, entry) for key, entry in _ENGINE_CACHE.items() if key[0] == model_name]
-        tts_matches = [(key, entry) for key, entry in _TTS_ENGINE_CACHE.items() if key[0] == model_name]
+        tts_matches = [
+            (key, entry) for key, entry in _TTS_ENGINE_CACHE.items() if key[0] == model_name
+        ]
     for key, entry in matches:
         _evict_cached_entry(key, entry)
     for key, entry in tts_matches:
@@ -252,15 +253,17 @@ def list_models():
     for name, meta in MODEL_REGISTRY.items():
         installed = name in manifest
         runtime = _runtime_status_for_model(meta)
-        models.append({
-            "name": name,
-            "description": meta["description"],
-            "version": meta["version"],
-            "task_type": meta.get("task_type", "voice-conversion"),
-            "sample_rate": meta["sample_rate"],
-            "installed": installed,
-            **runtime,
-        })
+        models.append(
+            {
+                "name": name,
+                "description": meta["description"],
+                "version": meta["version"],
+                "task_type": meta.get("task_type", "voice-conversion"),
+                "sample_rate": meta["sample_rate"],
+                "installed": installed,
+                **runtime,
+            }
+        )
     return {"models": models}
 
 

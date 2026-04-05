@@ -31,7 +31,12 @@ def test_synthesize_rejects_no_ref():
     engine._model = object()
 
     with pytest.raises(ValueError, match="does not support --no-ref"):
-        engine.synthesize("Hello world", Path("C:/out.wav"), no_ref=True, reference=Path("C:/ref.wav"))
+        engine.synthesize(
+            "Hello world",
+            Path("C:/out.wav"),
+            no_ref=True,
+            reference=Path("C:/ref.wav"),
+        )
 
 
 def test_load_rejects_missing_files(monkeypatch):
@@ -71,7 +76,12 @@ def test_synthesize_rewrites_backend_exception(monkeypatch):
     engine._model = _Model()
 
     with pytest.raises(RuntimeError, match="XTTS-v2 inference failed: backend failed"):
-        engine.synthesize("Hello world", Path("C:/out.wav"), reference=Path("C:/ref.wav"), language="en")
+        engine.synthesize(
+            "Hello world",
+            Path("C:/out.wav"),
+            reference=Path("C:/ref.wav"),
+            language="en",
+        )
 
 
 def test_synthesize_writes_wave(monkeypatch):
@@ -97,7 +107,10 @@ def test_synthesize_writes_wave(monkeypatch):
             writes["kwargs"] = kwargs
             return {"wav": [0.0, 0.1, -0.1]}
 
-    monkeypatch.setattr("koelab.engines.xtts_v2.sf.write", lambda path, wav, sr: writes.update(path=path, wav=wav, sr=sr))
+    monkeypatch.setattr(
+        "koelab.engines.xtts_v2.sf.write",
+        lambda path, wav, sr: writes.update(path=path, wav=wav, sr=sr),
+    )
 
     engine = XTTSv2Engine()
     engine._model_dir = Path("C:/xtts")

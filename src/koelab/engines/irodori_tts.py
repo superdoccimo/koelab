@@ -56,7 +56,10 @@ class IrodoriTTSEngine(BaseTTSEngine):
 
         checkpoint_path = model_dir / "model.safetensors"
         if not checkpoint_path.exists():
-            msg = f"Irodori-TTS checkpoint not found in {model_dir}. Run 'koelab pull irodori-tts' first."
+            msg = (
+                f"Irodori-TTS checkpoint not found in {model_dir}. "
+                "Run 'koelab pull irodori-tts' first."
+            )
             raise FileNotFoundError(msg)
 
         self._checkpoint_path = checkpoint_path

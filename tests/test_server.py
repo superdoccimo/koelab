@@ -214,7 +214,9 @@ def test_convert_voice_uses_saved_reference(monkeypatch):
 
     monkeypatch.setattr(server.tempfile, "mkdtemp", _mkdtemp)
     monkeypatch.setattr(server, "get_reference_audio_path", lambda _ref_id: ref_path)
-    monkeypatch.setattr(server, "add_history_entry", lambda *args, **kwargs: history_calls.append(kwargs))
+    monkeypatch.setattr(
+        server, "add_history_entry", lambda *args, **kwargs: history_calls.append(kwargs)
+    )
     ref_path.write_bytes(b"ref")
 
     response = server.convert_voice(
@@ -242,7 +244,12 @@ def test_list_reference_slots_api_includes_audio_url(monkeypatch):
         server,
         "list_reference_slots",
         lambda: [
-            {"slot": 1, "label": "Favorite 1", "reference_id": "saved-1", "reference_name": "Heroine"},
+            {
+                "slot": 1,
+                "label": "Favorite 1",
+                "reference_id": "saved-1",
+                "reference_name": "Heroine",
+            },
             {"slot": 2, "label": "Favorite 2", "reference_id": None, "reference_name": None},
             {"slot": 3, "label": "Favorite 3", "reference_id": None, "reference_name": None},
         ],
@@ -309,7 +316,9 @@ def test_synthesize_speech_reuses_cached_engine(monkeypatch):
 
     history_calls = []
     monkeypatch.setattr(server.tempfile, "mkdtemp", _mkdtemp)
-    monkeypatch.setattr(server, "add_history_entry", lambda *args, **kwargs: history_calls.append(kwargs))
+    monkeypatch.setattr(
+        server, "add_history_entry", lambda *args, **kwargs: history_calls.append(kwargs)
+    )
 
     response1 = server.synthesize_speech(
         background_tasks=BackgroundTasks(),
@@ -367,7 +376,9 @@ def test_synthesize_speech_uses_saved_reference(monkeypatch):
 
     monkeypatch.setattr(server.tempfile, "mkdtemp", _mkdtemp)
     monkeypatch.setattr(server, "get_reference_audio_path", lambda _ref_id: ref_path)
-    monkeypatch.setattr(server, "add_history_entry", lambda *args, **kwargs: history_calls.append(kwargs))
+    monkeypatch.setattr(
+        server, "add_history_entry", lambda *args, **kwargs: history_calls.append(kwargs)
+    )
     ref_path.write_bytes(b"ref")
 
     response = server.synthesize_speech(
@@ -401,7 +412,9 @@ def test_synthesize_speech_missing_dependencies_returns_503(monkeypatch):
         server,
         "_get_cached_tts_engine",
         lambda model, device: (_ for _ in ()).throw(
-            ImportError("Missing dependencies: sentencepiece. Install with: pip install koelab[irodori]")
+            ImportError(
+                "Missing dependencies: sentencepiece. Install with: pip install koelab[irodori]"
+            )
         ),
     )
 

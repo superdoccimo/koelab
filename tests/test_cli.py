@@ -1,9 +1,9 @@
 """Tests for koelab CLI."""
 
-from pathlib import Path
 import sys
-from types import ModuleType, SimpleNamespace
 import uuid
+from pathlib import Path
+from types import ModuleType, SimpleNamespace
 
 from typer.testing import CliRunner
 
@@ -226,7 +226,10 @@ def test_configure_windows_asyncio_for_server(monkeypatch):
     monkeypatch.setattr("koelab.cli.sys.platform", "win32")
     monkeypatch.setattr("asyncio.WindowsSelectorEventLoopPolicy", _SelectorPolicy, raising=False)
     monkeypatch.setattr("asyncio.get_event_loop_policy", lambda: object())
-    monkeypatch.setattr("asyncio.set_event_loop_policy", lambda policy: called.setdefault("policy", policy))
+    monkeypatch.setattr(
+        "asyncio.set_event_loop_policy",
+        lambda policy: called.setdefault("policy", policy),
+    )
 
     _configure_windows_asyncio_for_server()
 
@@ -240,7 +243,10 @@ def test_serve_sets_short_shutdown_timeouts(monkeypatch):
         called["app"] = app
         called["kwargs"] = kwargs
 
-    monkeypatch.setattr("koelab.cli._configure_windows_asyncio_for_server", lambda: called.setdefault("configured", True))
+    monkeypatch.setattr(
+        "koelab.cli._configure_windows_asyncio_for_server",
+        lambda: called.setdefault("configured", True),
+    )
     monkeypatch.setitem(sys.modules, "uvicorn", SimpleNamespace(run=_fake_run))
 
     fake_server = ModuleType("koelab.server")

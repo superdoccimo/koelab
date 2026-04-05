@@ -1,10 +1,14 @@
 """Tests for koelab config."""
 
-import json
-from pathlib import Path
 import uuid
+from pathlib import Path
 
-from koelab.config import MODEL_REGISTRY, get_bundled_registry_path, validate_registry_document, validate_registry_file
+from koelab.config import (
+    MODEL_REGISTRY,
+    get_bundled_registry_path,
+    validate_registry_document,
+    validate_registry_file,
+)
 
 
 def test_model_registry_has_seed_vc():

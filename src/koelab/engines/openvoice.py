@@ -64,7 +64,10 @@ class OpenVoiceEngine(BaseEngine):
         config_path = model_dir / "config.json"
         ckpt_path = model_dir / "checkpoint.pth"
         if not config_path.exists() or not ckpt_path.exists():
-            msg = f"OpenVoice model files not found in {model_dir}. Run 'koelab pull openvoice' first."
+            msg = (
+                f"OpenVoice model files not found in {model_dir}. "
+                "Run 'koelab pull openvoice' first."
+            )
             raise FileNotFoundError(msg)
 
         try:
@@ -99,10 +102,14 @@ class OpenVoiceEngine(BaseEngine):
         with tempfile.TemporaryDirectory(prefix="koelab-openvoice-") as tmp_dir:
             target_dir = Path(tmp_dir)
             target_se, _ = se_extractor.get_se(
-                str(reference), self._converter, target_dir=str(target_dir),
+                str(reference),
+                self._converter,
+                target_dir=str(target_dir),
             )
             source_se, _ = se_extractor.get_se(
-                str(source), self._converter, target_dir=str(target_dir),
+                str(source),
+                self._converter,
+                target_dir=str(target_dir),
             )
             self._converter.convert(
                 audio_src_path=str(source),

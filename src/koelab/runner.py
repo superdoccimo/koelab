@@ -7,9 +7,9 @@ from typing import TypeAlias
 
 from rich.console import Console
 
+from koelab.config import MODEL_REGISTRY
 from koelab.engines.base import BaseEngine
 from koelab.engines.base_tts import BaseTTSEngine
-from koelab.config import MODEL_REGISTRY
 from koelab.registry import get_model_info
 
 console = Console()

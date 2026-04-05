@@ -10,9 +10,7 @@ from typing import Any
 import platformdirs
 
 # Remote registry URL (raw GitHub content)
-REGISTRY_URL = (
-    "https://raw.githubusercontent.com/superdoccimo/koelab/main/registry/models.json"
-)
+REGISTRY_URL = "https://raw.githubusercontent.com/superdoccimo/koelab/main/registry/models.json"
 REGISTRY_CACHE_SECONDS = 3600  # Re-fetch at most once per hour
 _REGISTRY_REQUIRED_MODEL_FIELDS = {
     "name",
@@ -135,7 +133,8 @@ def _validate_registry_file_entries(
         missing = {"src", "desc"} - set(entry.keys())
         if missing:
             errors.append(
-                f"Model '{model_name}' field '{field_name}[{index}]' missing keys: {sorted(missing)}."
+                f"Model '{model_name}' field '{field_name}[{index}]' "
+                f"missing keys: {sorted(missing)}."
             )
     return errors
 
@@ -191,16 +190,32 @@ def validate_registry_document(document: dict[str, Any]) -> list[str]:
         if not isinstance(meta.get("realtime"), bool):
             errors.append(f"Model '{model_name}' field 'realtime' must be true or false.")
 
-        for field_name in ("description", "version", "author", "license", "size", "input_format", "output_format", "min_vram"):
+        for field_name in (
+            "description",
+            "version",
+            "author",
+            "license",
+            "size",
+            "input_format",
+            "output_format",
+            "min_vram",
+        ):
             value = meta.get(field_name)
             if not isinstance(value, str) or not value.strip():
-                errors.append(f"Model '{model_name}' field '{field_name}' must be a non-empty string.")
+                errors.append(
+                    f"Model '{model_name}' field '{field_name}' must be a non-empty string."
+                )
 
         for field_name in ("languages", "tags"):
             values = meta.get(field_name)
-            if not isinstance(values, list) or not values or not all(isinstance(v, str) and v.strip() for v in values):
+            if (
+                not isinstance(values, list)
+                or not values
+                or not all(isinstance(v, str) and v.strip() for v in values)
+            ):
                 errors.append(
-                    f"Model '{model_name}' field '{field_name}' must be a non-empty list of strings."
+                    f"Model '{model_name}' field '{field_name}' "
+                    "must be a non-empty list of strings."
                 )
 
         hf_repo = meta.get("hf_repo")
@@ -217,19 +232,29 @@ def validate_registry_document(document: dict[str, Any]) -> list[str]:
         else:
             for index, entry in enumerate(aux_repos):
                 if not isinstance(entry, dict):
-                    errors.append(f"Model '{model_name}' field 'aux_repos[{index}]' must be an object.")
+                    errors.append(
+                        f"Model '{model_name}' field 'aux_repos[{index}]' must be an object."
+                    )
                     continue
                 missing_aux = {"repo", "file"} - set(entry.keys())
                 if missing_aux:
                     errors.append(
-                        f"Model '{model_name}' field 'aux_repos[{index}]' missing keys: {sorted(missing_aux)}."
+                        f"Model '{model_name}' field 'aux_repos[{index}]' "
+                        f"missing keys: {sorted(missing_aux)}."
                     )
 
         github_repo = meta.get("github_repo")
-        if github_repo is not None and (not isinstance(github_repo, str) or not github_repo.strip()):
-            errors.append(f"Model '{model_name}' field 'github_repo' must be a non-empty string when provided.")
+        if github_repo is not None and (
+            not isinstance(github_repo, str) or not github_repo.strip()
+        ):
+            errors.append(
+                f"Model '{model_name}' field 'github_repo' "
+                "must be a non-empty string when provided."
+            )
         if github_repo and not meta.get("repo_dir_name"):
-            errors.append(f"Model '{model_name}' must define 'repo_dir_name' when 'github_repo' is set.")
+            errors.append(
+                f"Model '{model_name}' must define 'repo_dir_name' when 'github_repo' is set."
+            )
 
     return errors
 

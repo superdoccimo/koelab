@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
+import logging
 import sys
+from pathlib import Path
 
 import typer
 from rich.console import Console
@@ -21,12 +21,21 @@ app = typer.Typer(
 # Force UTF-8 output on Windows to avoid cp932 encoding errors with Rich
 if sys.platform == "win32" and hasattr(sys.stdout, "buffer"):
     import io
+
     if not isinstance(sys.stdout, io.TextIOWrapper) or sys.stdout.encoding.lower() != "utf-8":
         sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
     if not isinstance(sys.stderr, io.TextIOWrapper) or sys.stderr.encoding.lower() != "utf-8":
         sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 
 console = Console()
+
+
+class _IgnoreZeroTaskShutdownTimeout(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        return (
+            "Cancel 0 running task(s), timeout graceful shutdown exceeded"
+            not in record.getMessage()
+        )
 
 
 def _parse_audio_device(value: str | None) -> int | str | None:
@@ -69,7 +78,12 @@ def version_callback(value: bool) -> None:
         raise typer.Exit()
 
 
-def _print_runtime_status(label: str, runtime_ready: bool, issues: list[str], hint: str | None) -> None:
+def _print_runtime_status(
+    label: str,
+    runtime_ready: bool,
+    issues: list[str],
+    hint: str | None,
+) -> None:
     state = "[green]ready[/green]" if runtime_ready else "[yellow]needs setup[/yellow]"
     console.print(f"[bold]{label}[/bold]: {state}")
     if issues:
@@ -157,7 +171,9 @@ def doctor(
     console.print(f"[bold]FFmpeg:[/bold] {'yes' if snapshot['ffmpeg'] else 'no'}")
     console.print(f"[bold]Git:[/bold] {'yes' if snapshot['git'] else 'no'}")
     if not snapshot["ffmpeg"]:
-        console.print("[dim]FFmpeg is strongly recommended for .m4a/.aac/.ogg and similar formats.[/dim]")
+        console.print(
+            "[dim]FFmpeg is strongly recommended for .m4a/.aac/.ogg and similar formats.[/dim]"
+        )
 
     if model is not None:
         meta = MODEL_REGISTRY.get(model)
@@ -168,7 +184,9 @@ def doctor(
         if status is None:
             console.print(f"[dim]{model} does not define extra runtime diagnostics.[/dim]")
             return
-        _print_runtime_status(model, status.runtime_ready, status.missing_dependencies, status.install_hint)
+        _print_runtime_status(
+            model, status.runtime_ready, status.missing_dependencies, status.install_hint
+        )
         if not status.runtime_ready:
             raise typer.Exit(1)
         return
@@ -201,7 +219,12 @@ def run(
     source: Path = typer.Option(..., "--input", "-i", help="Source audio file"),
     output: Path = typer.Option(..., "--output", "-o", help="Output audio file"),
     reference: Path = typer.Option(..., "--reference", "-r", help="Reference voice audio file"),
-    device: str = typer.Option("auto", "--device", "-d", help="Device: auto/cuda/cpu/mps"),
+    device: str = typer.Option(
+        "auto",
+        "--device",
+        "-d",
+        help="Device: auto/cuda/cpu/mps",
+    ),
     steps: int = typer.Option(25, "--steps", "-s", help="Diffusion steps (higher = better)"),
     length_adjust: float = typer.Option(1.0, "--length-adjust", help="Length adjustment factor"),
     similarity: float = typer.Option(0.7, "--similarity", help="Similarity/CFG rate (0.0-1.0)"),
@@ -234,10 +257,16 @@ def speak(
     model: str = typer.Argument(help="TTS model name to use (e.g. irodori-tts)"),
     text: str = typer.Option(..., "--text", "-t", help="Text to synthesize"),
     output: Path = typer.Option(..., "--output", "-o", help="Output audio file"),
-    reference: Path | None = typer.Option(None, "--reference", "-r", help="Optional reference voice audio file"),
-    language: str | None = typer.Option(None, "--language", help="Optional target language code for multilingual TTS"),
+    reference: Path | None = typer.Option(
+        None, "--reference", "-r", help="Optional reference voice audio file"
+    ),
+    language: str | None = typer.Option(
+        None, "--language", help="Optional target language code for multilingual TTS"
+    ),
     caption: str | None = typer.Option(None, "--caption", help="Optional style text"),
-    no_ref: bool = typer.Option(False, "--no-ref", help="Synthesize without reference conditioning"),
+    no_ref: bool = typer.Option(
+        False, "--no-ref", help="Synthesize without reference conditioning"
+    ),
     device: str = typer.Option("auto", "--device", "-d", help="Device: auto/cuda/cpu/mps"),
     steps: int = typer.Option(40, "--steps", "-s", help="Sampling steps"),
     seed: int | None = typer.Option(None, "--seed", help="Optional sampling seed"),
@@ -277,7 +306,10 @@ def audio_devices() -> None:
     try:
         import sounddevice as sd
     except ImportError:
-        console.print("[red]Error:[/red] sounddevice is not installed. Install with [bold]koelab[seed-vc][/bold].")
+        console.print(
+            "[red]Error:[/red] sounddevice is not installed. "
+            "Install with [bold]koelab[seed-vc][/bold]."
+        )
         raise typer.Exit(1)
 
     default_input, default_output = sd.default.device
@@ -308,15 +340,28 @@ def audio_devices() -> None:
 def live(
     model: str = typer.Argument(default="seed-vc", help="Model name to use"),
     reference: Path = typer.Option(..., "--reference", "-r", help="Reference voice audio file"),
-    device: str = typer.Option("auto", "--device", "-d", help="Device: auto/cuda/cpu/mps"),
-    input_device: str | None = typer.Option(None, "--input-device", help="Audio input device id or name"),
-    output_device: str | None = typer.Option(None, "--output-device", help="Audio output device id or name"),
-    save_output: Path | None = typer.Option(None, "--save-output", help="Optional WAV file to save the converted live output"),
+    device: str = typer.Option(
+        "auto",
+        "--device",
+        "-d",
+        help="Device: auto/cuda/cpu/mps",
+    ),
+    input_device: str | None = typer.Option(
+        None, "--input-device", help="Audio input device id or name"
+    ),
+    output_device: str | None = typer.Option(
+        None, "--output-device", help="Audio output device id or name"
+    ),
+    save_output: Path | None = typer.Option(
+        None, "--save-output", help="Optional WAV file to save the converted live output"
+    ),
     block_time: float = typer.Option(0.25, "--block-time", help="Block time in seconds"),
     crossfade: float = typer.Option(0.05, "--crossfade", help="Crossfade time in seconds"),
     steps: int = typer.Option(10, "--steps", "-s", help="Diffusion steps (lower = faster)"),
     similarity: float = typer.Option(0.7, "--similarity", help="Similarity/CFG rate (0.0-1.0)"),
-    silence_threshold: float = typer.Option(0.0, "--silence-threshold", help="Mic silence gate (0=disabled, try 0.005)"),
+    silence_threshold: float = typer.Option(
+        0.0, "--silence-threshold", help="Mic silence gate (0=disabled, try 0.005)"
+    ),
 ) -> None:
     """Real-time voice conversion from microphone."""
     from koelab.config import MODEL_REGISTRY
@@ -334,16 +379,12 @@ def live(
 
     meta = MODEL_REGISTRY.get(model, {})
     if meta.get("task_type", "voice-conversion") != "voice-conversion":
-        console.print(
-            f"[red]Error:[/red] Model '{model}' is not a voice conversion model."
-        )
+        console.print(f"[red]Error:[/red] Model '{model}' is not a voice conversion model.")
         console.print(f"Use [bold]koelab speak {model}[/bold] instead.")
         raise typer.Exit(1)
 
     if not meta.get("realtime", False):
-        console.print(
-            f"[red]Error:[/red] Model '{model}' does not support real-time conversion."
-        )
+        console.print(f"[red]Error:[/red] Model '{model}' does not support real-time conversion.")
         raise typer.Exit(1)
 
     model_dir = Path(info["path"])
@@ -371,7 +412,7 @@ def live(
     console.print("[dim]Loading models...[/dim]")
     rtvc.load_models(repo_dir)
 
-    console.print(f"[green]koelab live — Real-time voice conversion[/green]")
+    console.print("[green]koelab live — Real-time voice conversion[/green]")
     console.print(f"[dim]Device: {rtvc.device_name}[/dim]")
     console.print(f"[dim]Reference: {reference}[/dim]")
     console.print(f"[dim]Steps: {steps} | Similarity: {similarity} | Block: {block_time}s[/dim]")
@@ -389,7 +430,8 @@ def live(
             if hint:
                 console.print(f"[dim]{hint}[/dim]")
             console.print(
-                "[dim]For real-time mode on laptops, headphones or an external mic are strongly recommended.[/dim]"
+                "[dim]For real-time mode on laptops, headphones or an external mic "
+                "are strongly recommended.[/dim]"
             )
             raise typer.Exit(1) from exc
         raise
@@ -427,6 +469,7 @@ def serve(
 ) -> None:
     """Start the REST API server."""
     _configure_windows_asyncio_for_server()
+    logging.getLogger("uvicorn.error").addFilter(_IgnoreZeroTaskShutdownTimeout())
     try:
         import uvicorn
     except ImportError:
@@ -444,6 +487,7 @@ def serve(
         api_app,
         host=host,
         port=port,
+        access_log=False,
         timeout_keep_alive=1,
         timeout_graceful_shutdown=2,
     )
@@ -486,7 +530,6 @@ def info(
 ) -> None:
     """Show detailed information about a model."""
     from rich.panel import Panel
-    from rich.table import Table
 
     from koelab.config import MODEL_REGISTRY
     from koelab.registry import get_model_info
@@ -522,7 +565,8 @@ def info(
     lines.append(f"[dim]Tags:[/dim]      {', '.join(meta.get('tags', []))}")
     lines.append(f"[dim]Input:[/dim]     {_display(meta.get('input_format'))}")
     lines.append(
-        f"[dim]Output:[/dim]    {_display(meta.get('output_format'))} @ {_display(meta.get('sample_rate'))} Hz"
+        "[dim]Output:[/dim]    "
+        f"{_display(meta.get('output_format'))} @ {_display(meta.get('sample_rate'))} Hz"
     )
     lines.append("")
     if installed:
@@ -534,7 +578,8 @@ def info(
         lines.append("")
         lines.append(
             "[yellow]License note:[/yellow] XTTS-v2 uses the Coqui Public Model License (CPML). "
-            "Review THIRD_PARTY_NOTICES.md before redistribution, hosted deployment, or commercial use."
+            "Review THIRD_PARTY_NOTICES.md before redistribution, "
+            "hosted deployment, or commercial use."
         )
 
     # Source links
@@ -560,13 +605,15 @@ def search(
     query_lower = query.lower()
     results = []
     for name, meta in MODEL_REGISTRY.items():
-        searchable = " ".join([
-            name,
-            meta.get("description", ""),
-            " ".join(meta.get("tags", [])),
-            meta.get("author", ""),
-            " ".join(meta.get("languages", [])),
-        ]).lower()
+        searchable = " ".join(
+            [
+                name,
+                meta.get("description", ""),
+                " ".join(meta.get("tags", [])),
+                meta.get("author", ""),
+                " ".join(meta.get("languages", [])),
+            ]
+        ).lower()
         if query_lower in searchable:
             results.append((name, meta))
 

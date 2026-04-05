@@ -66,9 +66,16 @@ def test_materialize_file_falls_back_to_copy(monkeypatch):
 
     monkeypatch.setattr(Path, "mkdir", lambda self, parents=False, exist_ok=False: None)
     monkeypatch.setattr(Path, "exists", lambda self: False)
-    monkeypatch.setattr(Path, "symlink_to", lambda self, target: (_ for _ in ()).throw(OSError("symlink blocked")))
-    monkeypatch.setattr("koelab.registry.os.link", lambda source, target: (_ for _ in ()).throw(OSError("hardlink blocked")))
-    monkeypatch.setattr("koelab.registry.shutil.copy2", lambda source, target: calls.append((source, target)))
+    monkeypatch.setattr(
+        Path, "symlink_to", lambda self, target: (_ for _ in ()).throw(OSError("symlink blocked"))
+    )
+    monkeypatch.setattr(
+        "koelab.registry.os.link",
+        lambda source, target: (_ for _ in ()).throw(OSError("hardlink blocked")),
+    )
+    monkeypatch.setattr(
+        "koelab.registry.shutil.copy2", lambda source, target: calls.append((source, target))
+    )
 
     registry._materialize_file(src, dest)
 

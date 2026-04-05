@@ -70,12 +70,8 @@ def _patch_bigvgan(repo_dir: Path) -> None:
     content = bigvgan_path.read_text(encoding="utf-8")
     # Only patch if the old signature is present
     if "proxies: Optional[Dict],\n" in content and "resume_download: bool,\n" in content:
-        content = content.replace(
-            "proxies: Optional[Dict],", "proxies: Optional[Dict] = None,"
-        )
-        content = content.replace(
-            "resume_download: bool,", "resume_download: bool = False,"
-        )
+        content = content.replace("proxies: Optional[Dict],", "proxies: Optional[Dict] = None,")
+        content = content.replace("resume_download: bool,", "resume_download: bool = False,")
         # Remove proxies/resume_download from hf_hub_download calls
         content = content.replace(
             "                proxies=proxies,\n                resume_download=resume_download,\n",
@@ -170,9 +166,7 @@ class SeedVCEngine(BaseEngine):
 
         Console().print(f"[green]Seed-VC loaded on {self._device}[/green]")
 
-    def _load_v2_models(
-        self, repo_dir: Path, cfm_path: Path, ar_path: Path
-    ) -> Any:
+    def _load_v2_models(self, repo_dir: Path, cfm_path: Path, ar_path: Path) -> Any:
         """Load the v2 model wrapper and checkpoints."""
         import torch
         import yaml
@@ -230,7 +224,6 @@ class SeedVCEngine(BaseEngine):
 
         import soundfile as sf
         import torch
-
         from rich.console import Console
 
         console = Console()
