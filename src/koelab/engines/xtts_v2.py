@@ -106,9 +106,9 @@ class XTTSv2Engine(BaseTTSEngine):
             msg = "XTTS-v2 requires --reference for speaker cloning."
             raise ValueError(msg)
 
-        import torch
-
         if seed is not None:
+            import torch
+
             torch.manual_seed(seed)
             if torch.cuda.is_available():
                 torch.cuda.manual_seed_all(seed)
