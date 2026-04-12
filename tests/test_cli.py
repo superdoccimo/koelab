@@ -150,7 +150,7 @@ def test_doctor_reports_runtime_issues(monkeypatch):
 
 
 def test_live_help_includes_save_output():
-    result = runner.invoke(app, ["live", "--help"], color=False)
+    result = runner.invoke(app, ["live", "--help"], env={"NO_COLOR": "1"})
     assert result.exit_code == 0
     assert "save-output" in result.stdout
 
