@@ -16,26 +16,26 @@ def test_transformers_version_supported():
 
 def test_synthesize_requires_reference():
     engine = XTTSv2Engine()
-    engine._model_dir = Path("C:/xtts")
+    engine._model_dir = Path("xtts")
     engine._config = object()
     engine._model = object()
 
     with pytest.raises(ValueError, match="requires --reference"):
-        engine.synthesize("Hello world", Path("C:/out.wav"))
+        engine.synthesize("Hello world", Path("out.wav"))
 
 
 def test_synthesize_rejects_no_ref():
     engine = XTTSv2Engine()
-    engine._model_dir = Path("C:/xtts")
+    engine._model_dir = Path("xtts")
     engine._config = object()
     engine._model = object()
 
     with pytest.raises(ValueError, match="does not support --no-ref"):
         engine.synthesize(
             "Hello world",
-            Path("C:/out.wav"),
+            Path("out.wav"),
             no_ref=True,
-            reference=Path("C:/ref.wav"),
+            reference=Path("ref.wav"),
         )
 
 
@@ -71,15 +71,15 @@ def test_synthesize_rewrites_backend_exception(monkeypatch):
             raise RuntimeError("backend failed")
 
     engine = XTTSv2Engine()
-    engine._model_dir = Path("C:/xtts")
+    engine._model_dir = Path("xtts")
     engine._config = _Config()
     engine._model = _Model()
 
     with pytest.raises(RuntimeError, match="XTTS-v2 inference failed: backend failed"):
         engine.synthesize(
             "Hello world",
-            Path("C:/out.wav"),
-            reference=Path("C:/ref.wav"),
+            Path("out.wav"),
+            reference=Path("ref.wav"),
             language="en",
         )
 
@@ -113,16 +113,16 @@ def test_synthesize_writes_wave(tmp_path, monkeypatch):
     )
 
     engine = XTTSv2Engine()
-    engine._model_dir = Path("C:/xtts")
+    engine._model_dir = Path("xtts")
     engine._config = _Config()
     engine._model = _Model()
     engine._sample_rate = 24000
 
     output = tmp_path / "server_test_xtts_output.wav"
-    result = engine.synthesize("Hello world", output, reference=Path("C:/ref.wav"), language="en")
+    result = engine.synthesize("Hello world", output, reference=Path("ref.wav"), language="en")
 
     assert result == output
-    assert Path(writes["audio_path"][0]) == Path("C:/ref.wav")
+    assert Path(writes["audio_path"][0]) == Path("ref.wav")
     assert writes["text"] == "Hello world"
     assert writes["language"] == "en"
     assert writes["sr"] == 24000
@@ -133,4 +133,4 @@ def test_dependency_check_rejects_transformers_5(monkeypatch):
     monkeypatch.setattr("koelab.runtime_checks.importlib_metadata.version", lambda name: "5.4.0")
 
     with pytest.raises(ImportError, match="transformers>=4.57,<5"):
-        XTTSv2Engine().load(Path("C:/xtts"), device="cpu")
+        XTTSv2Engine().load(Path("xtts"), device="cpu")

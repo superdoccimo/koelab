@@ -110,7 +110,7 @@ def _reset_fake_tts_engine() -> None:
 def _mock_installed_model(_name: str) -> dict[str, str]:
     return {
         "engine": "seed_vc",
-        "path": "C:/youtube/koelab/tests/fixtures/seed-vc",
+        "path": str(Path("tests") / "fixtures" / "seed-vc"),
         "task_type": "voice-conversion",
     }
 
@@ -118,7 +118,7 @@ def _mock_installed_model(_name: str) -> dict[str, str]:
 def _mock_installed_tts_model(_name: str) -> dict[str, str]:
     return {
         "engine": "irodori_tts",
-        "path": "C:/youtube/koelab/tests/fixtures/irodori-tts",
+        "path": str(Path("tests") / "fixtures" / "irodori-tts"),
         "task_type": "tts",
     }
 

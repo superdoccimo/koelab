@@ -7,14 +7,14 @@ from koelab.engines.irodori_tts import IrodoriTTSEngine
 
 def test_build_command_with_reference():
     engine = IrodoriTTSEngine()
-    engine._repo_dir = Path("C:/repo")
-    engine._checkpoint_path = Path("C:/model/model.safetensors")
+    engine._repo_dir = Path("repo")
+    engine._checkpoint_path = Path("model") / "model.safetensors"
     engine._device = "cuda"
 
     cmd = engine._build_command(
         "こんにちは",
-        Path("C:/out.wav"),
-        reference=Path("C:/ref.wav"),
+        Path("out.wav"),
+        reference=Path("ref.wav"),
         caption=None,
         num_steps=32,
         seed=7,
@@ -28,13 +28,13 @@ def test_build_command_with_reference():
 
 def test_build_command_without_reference_uses_no_ref():
     engine = IrodoriTTSEngine()
-    engine._repo_dir = Path("C:/repo")
-    engine._checkpoint_path = Path("C:/model/model.safetensors")
+    engine._repo_dir = Path("repo")
+    engine._checkpoint_path = Path("model") / "model.safetensors"
     engine._device = "cpu"
 
     cmd = engine._build_command(
         "こんにちは",
-        Path("C:/out.wav"),
+        Path("out.wav"),
         reference=None,
         caption="柔らかい声で",
     )

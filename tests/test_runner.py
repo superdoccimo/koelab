@@ -1,5 +1,7 @@
 """Tests for koelab runner."""
 
+from pathlib import Path
+
 import pytest
 
 from koelab.runner import _get_engine_class, run, speak
@@ -39,7 +41,7 @@ def test_get_unknown_engine():
 
 
 def test_run_rejects_tts_model(monkeypatch):
-    base = "C:/youtube/koelab/tests/fixtures/irodori"
+    base = str(Path("tests") / "fixtures" / "irodori")
     monkeypatch.setattr(
         "koelab.runner.get_model_info",
         lambda _name: {
@@ -59,7 +61,7 @@ def test_run_rejects_tts_model(monkeypatch):
 
 
 def test_speak_rejects_voice_conversion_model(monkeypatch):
-    base = "C:/youtube/koelab/tests/fixtures/seed-vc"
+    base = str(Path("tests") / "fixtures" / "seed-vc")
     monkeypatch.setattr(
         "koelab.runner.get_model_info",
         lambda _name: {
