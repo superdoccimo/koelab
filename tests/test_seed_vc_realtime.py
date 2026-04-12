@@ -1,7 +1,6 @@
 """Tests for real-time silence detection."""
 
 import wave
-from pathlib import Path
 
 import numpy as np
 
@@ -44,8 +43,8 @@ def test_silence_threshold_sets_absolute_floor():
     assert is_speech is True
 
 
-def test_output_capture_writes_wav():
-    output = Path("C:/youtube/koelab/.realtime_test_output.wav")
+def test_output_capture_writes_wav(tmp_path):
+    output = tmp_path / "realtime_test_output.wav"
     output.unlink(missing_ok=True)
 
     rtvc = RealtimeVC(block_time=0.25, save_output=output)

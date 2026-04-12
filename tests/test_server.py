@@ -154,15 +154,12 @@ def test_evict_cached_model_unloads_engine(monkeypatch):
     assert not server._ENGINE_CACHE
 
 
-def test_convert_voice_reuses_cached_engine(monkeypatch):
+def test_convert_voice_reuses_cached_engine(tmp_path, monkeypatch):
     server._clear_engine_cache()
     _reset_fake_engine()
     monkeypatch.setattr(server, "get_model_info", _mock_installed_model)
     monkeypatch.setattr(server, "_get_engine_class", lambda _engine: _FakeVoiceEngine)
-    temp_dirs = [
-        Path("C:/youtube/koelab/.server_test_convert_1"),
-        Path("C:/youtube/koelab/.server_test_convert_2"),
-    ]
+    temp_dirs = [tmp_path / "server_test_convert_1", tmp_path / "server_test_convert_2"]
 
     def _mkdtemp() -> str:
         path = temp_dirs.pop(0)
@@ -195,17 +192,17 @@ def test_convert_voice_reuses_cached_engine(monkeypatch):
     server._cleanup(str(Path(response1.path).parent))
     server._cleanup(str(Path(response2.path).parent))
     server._clear_engine_cache()
-    shutil.rmtree("C:/youtube/koelab/.server_test_convert_1", ignore_errors=True)
-    shutil.rmtree("C:/youtube/koelab/.server_test_convert_2", ignore_errors=True)
+    shutil.rmtree(tmp_path / "server_test_convert_1", ignore_errors=True)
+    shutil.rmtree(tmp_path / "server_test_convert_2", ignore_errors=True)
 
 
-def test_convert_voice_uses_saved_reference(monkeypatch):
+def test_convert_voice_uses_saved_reference(tmp_path, monkeypatch):
     server._clear_engine_cache()
     _reset_fake_engine()
     monkeypatch.setattr(server, "get_model_info", _mock_installed_model)
     monkeypatch.setattr(server, "_get_engine_class", lambda _engine: _FakeVoiceEngine)
-    temp_dir = Path("C:/youtube/koelab/.server_test_convert_saved_ref")
-    ref_path = Path("C:/youtube/koelab/.server_test_saved_reference.wav")
+    temp_dir = tmp_path / "server_test_convert_saved_ref"
+    ref_path = tmp_path / "server_test_saved_reference.wav"
     history_calls = []
 
     def _mkdtemp() -> str:
@@ -299,15 +296,12 @@ def test_get_cached_tts_engine_reuses_loaded_model(monkeypatch):
     server._clear_engine_cache()
 
 
-def test_synthesize_speech_reuses_cached_engine(monkeypatch):
+def test_synthesize_speech_reuses_cached_engine(tmp_path, monkeypatch):
     server._clear_engine_cache()
     _reset_fake_tts_engine()
     monkeypatch.setattr(server, "get_model_info", _mock_installed_tts_model)
     monkeypatch.setattr(server, "_get_engine_class", lambda _engine: _FakeTTSEngine)
-    temp_dirs = [
-        Path("C:/youtube/koelab/.server_test_speak_1"),
-        Path("C:/youtube/koelab/.server_test_speak_2"),
-    ]
+    temp_dirs = [tmp_path / "server_test_speak_1", tmp_path / "server_test_speak_2"]
 
     def _mkdtemp() -> str:
         path = temp_dirs.pop(0)
@@ -357,17 +351,17 @@ def test_synthesize_speech_reuses_cached_engine(monkeypatch):
     server._cleanup(str(Path(response1.path).parent))
     server._cleanup(str(Path(response2.path).parent))
     server._clear_engine_cache()
-    shutil.rmtree("C:/youtube/koelab/.server_test_speak_1", ignore_errors=True)
-    shutil.rmtree("C:/youtube/koelab/.server_test_speak_2", ignore_errors=True)
+    shutil.rmtree(tmp_path / "server_test_speak_1", ignore_errors=True)
+    shutil.rmtree(tmp_path / "server_test_speak_2", ignore_errors=True)
 
 
-def test_synthesize_speech_uses_saved_reference(monkeypatch):
+def test_synthesize_speech_uses_saved_reference(tmp_path, monkeypatch):
     server._clear_engine_cache()
     _reset_fake_tts_engine()
     monkeypatch.setattr(server, "get_model_info", _mock_installed_tts_model)
     monkeypatch.setattr(server, "_get_engine_class", lambda _engine: _FakeTTSEngine)
-    temp_dir = Path("C:/youtube/koelab/.server_test_speak_saved_ref")
-    ref_path = Path("C:/youtube/koelab/.server_test_tts_saved_reference.wav")
+    temp_dir = tmp_path / "server_test_speak_saved_ref"
+    ref_path = tmp_path / "server_test_tts_saved_reference.wav"
     history_calls = []
 
     def _mkdtemp() -> str:

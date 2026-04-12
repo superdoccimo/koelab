@@ -59,10 +59,10 @@ def test_pull_unknown_model(tmp_path, monkeypatch):
     assert result is False
 
 
-def test_materialize_file_falls_back_to_copy(monkeypatch):
+def test_materialize_file_falls_back_to_copy(tmp_path, monkeypatch):
     calls = []
-    src = Path("C:/src.bin")
-    dest = Path("C:/dest/dest.bin")
+    src = tmp_path / "src.bin"
+    dest = tmp_path / "dest" / "dest.bin"
 
     monkeypatch.setattr(Path, "mkdir", lambda self, parents=False, exist_ok=False: None)
     monkeypatch.setattr(Path, "exists", lambda self: False)

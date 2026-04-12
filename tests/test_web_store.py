@@ -1,14 +1,12 @@
 """Tests for WebUI persistent storage."""
 
 import shutil
-from pathlib import Path
 
 from koelab import web_store
 
 
-def test_reference_library_round_trip(monkeypatch):
-    base = Path("C:/youtube/koelab/.web_store_test_ref")
-    shutil.rmtree(base, ignore_errors=True)
+def test_reference_library_round_trip(tmp_path, monkeypatch):
+    base = tmp_path / "web_store_test_ref"
     base.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr("koelab.web_store.get_data_dir", lambda: base)
     source = base / "voice.m4a"
@@ -26,9 +24,8 @@ def test_reference_library_round_trip(monkeypatch):
     shutil.rmtree(base, ignore_errors=True)
 
 
-def test_history_round_trip(monkeypatch):
-    base = Path("C:/youtube/koelab/.web_store_test_history")
-    shutil.rmtree(base, ignore_errors=True)
+def test_history_round_trip(tmp_path, monkeypatch):
+    base = tmp_path / "web_store_test_history"
     base.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr("koelab.web_store.get_data_dir", lambda: base)
     output = base / "output.wav"
@@ -56,9 +53,8 @@ def test_history_round_trip(monkeypatch):
     shutil.rmtree(base, ignore_errors=True)
 
 
-def test_reference_slots_round_trip(monkeypatch):
-    base = Path("C:/youtube/koelab/.web_store_test_slots")
-    shutil.rmtree(base, ignore_errors=True)
+def test_reference_slots_round_trip(tmp_path, monkeypatch):
+    base = tmp_path / "web_store_test_slots"
     base.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr("koelab.web_store.get_data_dir", lambda: base)
     first = base / "heroine.wav"
@@ -90,9 +86,8 @@ def test_reference_slots_round_trip(monkeypatch):
     shutil.rmtree(base, ignore_errors=True)
 
 
-def test_tts_history_round_trip(monkeypatch):
-    base = Path("C:/youtube/koelab/.web_store_test_tts_history")
-    shutil.rmtree(base, ignore_errors=True)
+def test_tts_history_round_trip(tmp_path, monkeypatch):
+    base = tmp_path / "web_store_test_tts_history"
     base.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr("koelab.web_store.get_data_dir", lambda: base)
     output = base / "speech.wav"

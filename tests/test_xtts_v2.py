@@ -39,9 +39,9 @@ def test_synthesize_rejects_no_ref():
         )
 
 
-def test_load_rejects_missing_files(monkeypatch):
+def test_load_rejects_missing_files(tmp_path, monkeypatch):
     engine = XTTSv2Engine()
-    model_dir = Path("C:/youtube/koelab/.server_test_xtts_missing")
+    model_dir = tmp_path / "server_test_xtts_missing"
     model_dir.mkdir(parents=True, exist_ok=True)
 
     monkeypatch.setattr("koelab.engines.xtts_v2._check_dependencies", lambda: None)
@@ -84,7 +84,7 @@ def test_synthesize_rewrites_backend_exception(monkeypatch):
         )
 
 
-def test_synthesize_writes_wave(monkeypatch):
+def test_synthesize_writes_wave(tmp_path, monkeypatch):
     writes = {}
 
     class _Config:
@@ -118,7 +118,7 @@ def test_synthesize_writes_wave(monkeypatch):
     engine._model = _Model()
     engine._sample_rate = 24000
 
-    output = Path("C:/youtube/koelab/.server_test_xtts_output.wav")
+    output = tmp_path / "server_test_xtts_output.wav"
     result = engine.synthesize("Hello world", output, reference=Path("C:/ref.wav"), language="en")
 
     assert result == output
