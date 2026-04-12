@@ -42,6 +42,8 @@ Notes:
   `pip install -e ".[api]"`, `pip install -e ".[irodori]"`, or `pip install -e ".[xtts]"`.
 - The `pip install "koelab[...]"` form is for a published package install from an index such as PyPI.
 - Run `koelab doctor` after installing optional runtimes to verify that `irodori-tts` and `xtts-v2` are actually usable in the current environment.
+- CLI examples below are written as single-line commands so they can be copied directly in Bash, zsh, and PowerShell.
+- If you prefer multi-line commands, Bash / zsh use trailing `\`, while PowerShell uses trailing `` ` ``.
 
 ```bash
 pip install koelab
@@ -50,10 +52,7 @@ pip install koelab
 koelab pull seed-vc
 
 # Convert voice
-koelab run seed-vc \
-  --input source.wav \
-  --reference target_voice.wav \
-  --output converted.wav
+koelab run seed-vc --input source.wav --reference target_voice.wav --output converted.wav
 ```
 
 ## FFmpeg
@@ -81,10 +80,7 @@ docker compose build
 docker compose run koelab pull seed-vc
 
 # Convert
-docker compose run koelab run seed-vc \
-  -i /app/audio/source.wav \
-  -r /app/audio/reference.wav \
-  -o /app/audio/output.wav
+docker compose run koelab run seed-vc -i /app/audio/source.wav -r /app/audio/reference.wav -o /app/audio/output.wav
 ```
 
 ## Commands
@@ -134,16 +130,17 @@ Important differences:
 
 ## Run Options
 
+```bash
+koelab run seed-vc --input source.wav --reference voice.wav --output result.wav --device auto --steps 25 --similarity 0.7 --length-adjust 1.0
 ```
-koelab run seed-vc \
-  --input source.wav         # Source audio to convert
-  --reference voice.wav      # Reference voice to clone
-  --output result.wav        # Output file
-  --device auto              # auto/cuda/cpu/mps
-  --steps 25                 # Diffusion steps (5-50, higher = better)
-  --similarity 0.7           # Voice similarity (0.0-1.0)
-  --length-adjust 1.0        # Speed adjustment
-```
+
+- `--input`: source audio to convert
+- `--reference`: reference voice to clone
+- `--output`: output file
+- `--device`: `auto`, `cuda`, `cpu`, or `mps`
+- `--steps`: diffusion steps (`5-50`, higher is usually better but slower)
+- `--similarity`: voice similarity (`0.0-1.0`)
+- `--length-adjust`: speed adjustment
 
 ## Text-to-Speech
 
@@ -165,16 +162,10 @@ pip install git+https://github.com/facebookresearch/dacvae
 koelab pull irodori-tts
 
 # Synthesize with a reference voice
-koelab speak irodori-tts \
-  --text "こんにちは。今日はいい天気ですね。" \
-  --reference reference.wav \
-  --output speech.wav
+koelab speak irodori-tts --text "こんにちは。今日はいい天気ですね。" --reference reference.wav --output speech.wav
 
 # Synthesize without a reference voice
-koelab speak irodori-tts \
-  --text "こんにちは。今日はいい天気ですね。" \
-  --no-ref \
-  --output speech.wav
+koelab speak irodori-tts --text "こんにちは。今日はいい天気ですね。" --no-ref --output speech.wav
 ```
 
 Notes:
@@ -203,11 +194,7 @@ pip install "koelab[xtts]"
 koelab pull xtts-v2
 
 # Generate English speech in the voice of a reference clip
-koelab speak xtts-v2 \
-  --text "Hello, this is a test for overseas users." \
-  --reference reference.wav \
-  --language en \
-  --output speech_en.wav
+koelab speak xtts-v2 --text "Hello, this is a test for overseas users." --reference reference.wav --language en --output speech_en.wav
 ```
 
 Notes:
@@ -235,29 +222,19 @@ See `THIRD_PARTY_NOTICES.md` for attribution, license details, and upstream link
 Japanese text to speech:
 
 ```bash
-koelab speak irodori-tts \
-  --text "こんにちは。今日はいい天気ですね。" \
-  --reference reference.wav \
-  --output speech_ja.wav
+koelab speak irodori-tts --text "こんにちは。今日はいい天気ですね。" --reference reference.wav --output speech_ja.wav
 ```
 
 English text to speech with a reference voice:
 
 ```bash
-koelab speak xtts-v2 \
-  --text "Hello, this is a test for overseas users." \
-  --reference reference.wav \
-  --language en \
-  --output speech_en.wav
+koelab speak xtts-v2 --text "Hello, this is a test for overseas users." --reference reference.wav --language en --output speech_en.wav
 ```
 
 Convert an existing recording into another voice:
 
 ```bash
-koelab run seed-vc \
-  --input source.wav \
-  --reference target_voice.wav \
-  --output converted.wav
+koelab run seed-vc --input source.wav --reference target_voice.wav --output converted.wav
 ```
 
 This matters if you can write English text but do not want to record English speech yourself.
@@ -309,20 +286,20 @@ koelab live seed-vc -r reference_voice.wav
 koelab audio-devices
 
 # Options
-koelab live seed-vc \
-  --reference voice.wav     # Target voice to clone
-  --device auto             # auto/cuda/cpu/mps (GPU recommended)
-  --input-device 1          # Input device id or name
-  --output-device 3         # Output device id or name
-  --save-output live.wav    # Save the converted live output as WAV
-  --steps 10                # Diffusion steps (lower = faster)
-  --similarity 0.7          # Voice similarity (0.0-1.0)
-  --block-time 0.25         # Audio block size in seconds
-  --silence-threshold 0.003 # Start low; higher values cut quiet speech
+koelab live seed-vc --reference voice.wav --device auto --input-device 1 --output-device 3 --save-output live.wav --steps 10 --similarity 0.7 --block-time 0.25 --silence-threshold 0.003
 ```
 
 Notes:
 
+- `--reference`: target voice to clone
+- `--device`: `auto`, `cuda`, `cpu`, or `mps` (GPU recommended)
+- `--input-device`: input device id or name
+- `--output-device`: output device id or name
+- `--save-output`: save the converted live output as WAV
+- `--steps`: diffusion steps (lower is faster)
+- `--similarity`: voice similarity (`0.0-1.0`)
+- `--block-time`: audio block size in seconds
+- `--silence-threshold`: start low; higher values cut quiet speech
 - On Windows, choose input/output devices from the same host API when possible.
   `koelab audio-devices` shows the API name such as `MME`, `DirectSound`, `WASAPI`, or `WDM-KS`.
 - Use `--save-output live.wav` if you want to keep the converted real-time session as a WAV file.
