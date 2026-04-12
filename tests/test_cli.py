@@ -6,11 +6,6 @@ import uuid
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
-
-def _strip_ansi(s: str) -> str:
-    """Remove ANSI escape codes from a string."""
-    return re.sub(r"\x1b\[[0-9;]*m", "", s)
-
 from typer.testing import CliRunner
 
 from koelab.cli import (
@@ -23,6 +18,11 @@ from koelab.cli import (
 from koelab.runtime_checks import RuntimeStatus
 
 runner = CliRunner()
+
+
+def _strip_ansi(s: str) -> str:
+    """Remove ANSI escape codes from a string."""
+    return re.sub(r"\x1b\[[0-9;]*m", "", s)
 
 
 def test_version():
