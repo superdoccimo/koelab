@@ -1,9 +1,15 @@
 """Tests for koelab CLI."""
 
+import re
 import sys
 import uuid
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
+
+
+def _strip_ansi(s: str) -> str:
+    """Remove ANSI escape codes from a string."""
+    return re.sub(r"\x1b\[[0-9;]*m", "", s)
 
 from typer.testing import CliRunner
 
@@ -150,9 +156,9 @@ def test_doctor_reports_runtime_issues(monkeypatch):
 
 
 def test_live_help_includes_save_output():
-    result = runner.invoke(app, ["live", "--help"], env={"NO_COLOR": "1"})
+    result = runner.invoke(app, ["live", "--help"])
     assert result.exit_code == 0
-    assert "save-output" in result.stdout
+    assert "save-output" in _strip_ansi(result.stdout)
 
 
 def test_speak_command(monkeypatch):
