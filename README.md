@@ -117,7 +117,7 @@ Use the model based on your input and goal:
 | If you want to... | Use |
 |-------------------|-----|
 | Convert an existing spoken recording into another voice | `seed-vc` or `openvoice` |
-| Convert your microphone speech in real time | `seed-vc` |
+| Convert your microphone speech in real time | `seed-vc` or `seed-vc-v1` |
 | Generate Japanese speech from text | `irodori-tts` |
 | Generate English or multilingual speech from text in a reference voice | `xtts-v2` |
 
@@ -299,6 +299,7 @@ Notes:
 - `--steps`: diffusion steps (lower is faster)
 - `--similarity`: voice similarity (`0.0-1.0`)
 - `--block-time`: audio block size in seconds
+- `--crossfade`: crossfade time between audio blocks in seconds
 - `--silence-threshold`: start low; higher values cut quiet speech
 - On Windows, choose input/output devices from the same host API when possible.
   `koelab audio-devices` shows the API name such as `MME`, `DirectSound`, `WASAPI`, or `WDM-KS`.
