@@ -462,6 +462,19 @@ For TTS issues, also include:
 - ~2GB disk space per model
 - Headphones or an external mic are recommended for real-time use
 
+## Videos & Articles
+
+Demo videos:
+
+- [日本語版 (YouTube)](https://youtu.be/NEn6e72brvA)
+- [English (YouTube)](https://youtu.be/6cP60xo76rQ)
+
+Articles:
+
+- [日本語](https://minokamo.tokyo/2026/04/09/9722/)
+- [English](https://betelgeuse.work/koelab/)
+- [Español](https://ehrigite.com/koelab/)
+
 ## License
 
 MIT
